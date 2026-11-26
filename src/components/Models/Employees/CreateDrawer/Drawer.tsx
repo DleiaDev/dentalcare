@@ -8,6 +8,8 @@ import Form, { type FormHandle } from "./Form";
 type FormProps = ComponentProps<typeof Form>;
 
 export default function CreateDrawer({}) {
+  const formId = "employee-create-form";
+
   const dialogRef = useRef<DialogRef>(null);
   const formRef = useRef<FormHandle>(null);
   // Set after a successful submit, so the form starts over on the next open
