@@ -1,14 +1,17 @@
-import { ComponentProps, useState } from "react";
+import { ComponentProps, useRef, useState } from "react";
 import { createEmployee } from "@/actions/Employee";
 import Button from "@/components/Button";
-import Dialog from "@/components/Dialog";
+import Dialog, { type DialogRef } from "@/components/Dialog";
 import DialogFooter from "@/components/DialogFooter";
-import Form from "./Form";
+import Form, { type FormHandle } from "./Form";
 
 type FormProps = ComponentProps<typeof Form>;
 
 export default function CreateDrawer({}) {
-  const formId = "employee-create-form";
+  const dialogRef = useRef<DialogRef>(null);
+  const formRef = useRef<FormHandle>(null);
+  // Set after a successful submit, so the form starts over on the next open
+  const shouldResetRef = useRef(false);
 
   const [currentStep, setCurrentStep] = useState<FormProps["step"]>(1);
   const [data, setData] = useState<FormProps["data"]>({});
@@ -19,7 +22,21 @@ export default function CreateDrawer({}) {
   }
 
   function goBackward() {
-    if (currentStep > 1) setCurrentStep((currentStep - 1) as FormProps["step"]);
+    if (currentStep <= 1) return;
+    // Keep unsubmitted changes of the current step
+    setData({ ...data, ...formRef.current?.getValues() });
+    setCurrentStep((currentStep - 1) as FormProps["step"]);
+  }
+
+  function reset() {
+    setCurrentStep(1);
+    setData({});
+  }
+
+  function handleOpen() {
+    if (!shouldResetRef.current) return;
+    shouldResetRef.current = false;
+    reset();
   }
 
   function finish(data: FormProps["data"]) {
@@ -33,6 +50,8 @@ export default function CreateDrawer({}) {
     })
       .then((response) => {
         console.log(response);
+        shouldResetRef.current = true;
+        dialogRef.current?.close();
       })
       .catch((error) => {
         console.log(error.message);
@@ -51,12 +70,15 @@ export default function CreateDrawer({}) {
 
   return (
     <Dialog
+      ref={dialogRef}
       desktopType="drawer"
       trigger={<Button>Add Doctor</Button>}
       title="Add new doctor staff"
       spinner={isPending}
+      onOpen={handleOpen}
       content={
         <Form
+          ref={formRef}
           formId={formId}
           step={currentStep}
           data={data}

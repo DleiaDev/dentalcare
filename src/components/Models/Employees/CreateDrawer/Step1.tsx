@@ -10,7 +10,8 @@ import PhoneInput from "@/components/Form/PhoneInput";
 import Select from "@/components/Form/Select";
 import EmailInput from "@/components/Form/EmailInput";
 import TextArea from "@/components/Form/TextArea";
-import { useMemo } from "react";
+import { type Ref, useImperativeHandle, useMemo } from "react";
+import type { StepHandle } from "./Form";
 
 // Types
 export type Data = Pick<
@@ -26,13 +27,20 @@ export type Data = Pick<
 
 // Props
 type Props = {
+  ref?: Ref<StepHandle<Data>>;
   formId?: string;
   data?: Data;
   clinic: Clinic;
   onFinish: (form: Data) => void;
 };
 
-export default function Step1({ formId, data, clinic, onFinish }: Props) {
+export default function Step1({
+  ref,
+  formId,
+  data,
+  clinic,
+  onFinish,
+}: Props) {
   const schema = useMemo(
     () =>
       CreateEmployeeFormSchema(clinic).pick({
@@ -52,6 +60,10 @@ export default function Step1({ formId, data, clinic, onFinish }: Props) {
     resolver: zodResolver(schema),
     defaultValues: data,
   });
+
+  useImperativeHandle(ref, () => ({
+    getValues: () => methods.getValues(),
+  }));
 
   const onSubmit = methods.handleSubmit(onFinish);
 

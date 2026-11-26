@@ -3,6 +3,7 @@ import { Controller } from "react-hook-form";
 import { cn, mergeRefs } from "@/lib/utils";
 import Label from "./Label";
 import ErrorMessage from "./ErrorMessage";
+import { ArrowDown01Icon } from "lucide-react";
 
 type BaseProps = Omit<
   ComponentProps<"textarea">,

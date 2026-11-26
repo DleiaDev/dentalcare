@@ -11,7 +11,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/Tabs";
 import { capitalize, cn } from "@/lib/utils";
 import { Clinic } from "@/zod/Clinic";
 import { PlusIcon, XIcon } from "lucide-react";
-import { BaseSyntheticEvent, useRef, useState } from "react";
+import {
+  BaseSyntheticEvent,
+  type Ref,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import type { StepHandle } from "./Form";
 
 export type Data = {
   Holidays: HolidayFormData;
@@ -19,13 +26,20 @@ export type Data = {
 };
 
 type Props = {
+  ref?: Ref<StepHandle<Data>>;
   formId?: string;
   data?: Data;
   clinic: Clinic;
   onFinish: (data: Data) => void;
 };
 
-export default function Step4({ data, formId, clinic, onFinish }: Props) {
+export default function Step4({
+  ref,
+  data,
+  formId,
+  clinic,
+  onFinish,
+}: Props) {
   const dialogRef = useRef<DialogRef>(null);
   const [tab, setTab] = useState("Absence");
   const [holidayInputs, setHolidayInputs] = useState<HolidayFormData>(
@@ -76,14 +90,17 @@ export default function Step4({ data, formId, clinic, onFinish }: Props) {
     dialogRef.current?.close();
   };
 
+  const getValues = (): Data => ({
+    Holidays: holidayInputs,
+    Absences: absenceInputs,
+  });
+
+  useImperativeHandle(ref, () => ({ getValues }));
+
   const handleSubmit = (e?: BaseSyntheticEvent) => {
     e?.preventDefault();
     e?.stopPropagation();
-    const data = {
-      Holidays: holidayInputs,
-      Absences: absenceInputs,
-    };
-    onFinish(data);
+    onFinish(getValues());
   };
 
   const deleteEntry = (entry: (typeof entries)[number]) => {

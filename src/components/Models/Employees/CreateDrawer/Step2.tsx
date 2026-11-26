@@ -4,7 +4,8 @@ import { FormProvider, useForm } from "react-hook-form";
 import { Clinic } from "@/zod/Clinic";
 import { CreateEmployeeFormSchema } from "@/zod/Employee";
 import CheckboxList from "@/components/Form/CheckboxList";
-import { useMemo } from "react";
+import { type Ref, useImperativeHandle, useMemo } from "react";
+import type { StepHandle } from "./Form";
 
 // prettier-ignore
 const groups = [
@@ -90,13 +91,20 @@ export type Data = Pick<
 >;
 
 type Props = {
+  ref?: Ref<StepHandle<Data>>;
   formId?: string;
   data?: Data;
   clinic: Clinic;
   onFinish: (form: Data) => void;
 };
 
-export default function Step2({ formId, data, clinic, onFinish }: Props) {
+export default function Step2({
+  ref,
+  formId,
+  data,
+  clinic,
+  onFinish,
+}: Props) {
   const schema = useMemo(
     () =>
       CreateEmployeeFormSchema(clinic).pick({
@@ -110,6 +118,10 @@ export default function Step2({ formId, data, clinic, onFinish }: Props) {
     resolver: zodResolver(schema),
     defaultValues: data ?? { services: [] },
   });
+
+  useImperativeHandle(ref, () => ({
+    getValues: () => methods.getValues(),
+  }));
 
   const onSubmit = methods.handleSubmit(onFinish);
 

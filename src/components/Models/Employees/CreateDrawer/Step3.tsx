@@ -19,7 +19,8 @@ import Tooltip from "@/components/Tooltip";
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TimeSlot } from "@/zod/TimeSlot";
-import { useMemo } from "react";
+import { type Ref, useImperativeHandle, useMemo } from "react";
+import type { StepHandle } from "./Form";
 import { CreateEmployeeFormSchema } from "@/zod/Employee";
 
 export type Data = Pick<
@@ -28,6 +29,7 @@ export type Data = Pick<
 >;
 
 type Props = {
+  ref?: Ref<StepHandle<Data>>;
   formId?: string;
   data?: Data;
   clinic: Clinic;
@@ -160,7 +162,13 @@ export function Switch({
   );
 }
 
-export default function Step3({ formId, data, clinic, onFinish }: Props) {
+export default function Step3({
+  ref,
+  formId,
+  data,
+  clinic,
+  onFinish,
+}: Props) {
   const schema = useMemo(
     () =>
       CreateEmployeeFormSchema(clinic).pick({
@@ -176,6 +184,10 @@ export default function Step3({ formId, data, clinic, onFinish }: Props) {
       WorkingDays: clinic.WorkingDays,
     },
   });
+
+  useImperativeHandle(ref, () => ({
+    getValues: () => methods.getValues(),
+  }));
 
   const errors = methods.formState.errors?.WorkingDays;
 
