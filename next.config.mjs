@@ -22,7 +22,7 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "6mb",
     },
-    agentUpgrade: "latest",
+    agentUpgrade: "security",
   },
 
   sassOptions: {
